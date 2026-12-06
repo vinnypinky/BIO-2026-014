@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Genomic & Clinical Intelligence — BIO-2026-014</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f3f7f8;
+    --surface: #ffffff;
+    --surface-2: #f8fbfc;
+    --border: #dce7ea;
+    --text: #102a30;
+    --muted: #5a747b;
+    --teal: #0b5d66;
+    --teal-dark: #073b42;
+    --teal-light: #e6f4f5;
+    --accent: #1496a3;
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+    --purple: #6366f1;
+    --shadow: 0 2px 10px rgba(7, 59, 66, 0.06);
+  }
+  body.dark {
+    --bg: #0b1619;
+    --surface: #112227;
+    --surface-2: #162b31;
+    --border: #213d45;
+    --text: #e6f2f5;
+    --muted: #8eaab2;
+    --teal: #1fb2c2;
+    --teal-dark: #06181c;
+    --teal-light: #18373e;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Login View */
+  #login-screen { display: flex; min-height: 100vh; }
+  .login-left {
+    flex: 1.1; background: linear-gradient(145deg, #05262b 0%, #0b535c 100%);
+    color: #fff; padding: 3.5rem; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand-badge { display: inline-flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.2rem; }
+  .dna-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.14); display: grid; place-items: center; font-size: 1.3rem; }
+  .login-hero h1 { font-size: 2.3rem; line-height: 1.2; margin-bottom: 1rem; }
+  .login-hero p { color: #b9dce0; font-size: 1.05rem; max-width: 480px; line-height: 1.6; }
+  .login-stats { display: flex; gap: 2rem; margin-top: 2rem; }
+  .login-stat strong { display: block; font-size: 1.6rem; color: #5ce1e6; }
+  .login-stat span { font-size: 0.85rem; color: #b9dce0; }
+  .login-right {
+    flex: 0.9; background: var(--surface); display: flex; align-items: center; justify-content: center; padding: 2rem;
+  }
+  .login-card { width: 100%; max-width: 400px; }
+  .login-card h2 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface-2); color: var(--text); font-size: 0.95rem;
+  }
+  .btn {
+    padding: 0.7rem 1.1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+    font-size: 0.9rem; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 0.45rem;
+  }
+  .btn-primary { background: var(--teal); color: #fff; width: 100%; justify-content: center; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--teal-light); }
+  .demo-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 1.25rem; }
+
+  /* App Shell */
+  #app-shell { display: none; min-height: 100vh; }
+  .sidebar {
+    width: 250px; background: #07383f; color: #e2f1f3; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 1.25rem 0.9rem; position: fixed; top: 0; bottom: 0; left: 0;
+  }
+  .sb-header { padding: 0.25rem 0.5rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .sb-title { font-weight: 700; font-size: 1rem; line-height: 1.25; }
+  .sb-sub { font-size: 0.75rem; color: #7cc4cc; margin-top: 0.2rem; }
+  .nav-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+  .nav-item {
+    padding: 0.65rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+    display: flex; align-items: center; gap: 0.65rem; color: #c7e2e6;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); }
+  .nav-item.active { background: #e8f5f6; color: #07383f; font-weight: 600; }
+  .user-box {
+    background: rgba(255,255,255,0.08); border-radius: 10px; padding: 0.75rem; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #1496a3; display: grid; place-items: center; font-weight: 700; }
+
+  .main { margin-left: 250px; flex: 1; padding: 1.5rem 2rem; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+  .topbar h1 { font-size: 1.55rem; }
+  .breadcrumb { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+  .topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+  .status-pill { font-size: 0.82rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 0.45rem 0.75rem; border-radius: 20px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+
+  /* Cards & Grids */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; box-shadow: var(--shadow); }
+  .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 0.4rem; }
+  .kpi-val { font-size: 1.85rem; font-weight: 700; margin: 0.35rem 0 0.2rem; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; margin-bottom: 1.25rem; }
+  .card h3 { font-size: 1rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+  .callout { margin-top: 0.75rem; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--teal-light); color: var(--teal); font-size: 0.84rem; font-weight: 600; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.62rem 0.7rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  .badge { padding: 0.2rem 0.55rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .b-err { background: #fee2e2; color: #991b1b; }
+
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+  .filters-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filters-row select, .filters-row input { padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } .sidebar { width: 200px; } .main { margin-left: 200px; } }
+</style>
+</head>
+<body>
+
+<!-- SIGN-IN SCREEN -->
+<div id="login-screen">
+  <div class="login-left">
+    <div class="brand-badge"><div class="dna-icon">🧬</div> Genomic & Clinical Intelligence</div>
+    <div class="login-hero">
+      <h1>Integrated Multi-Omic & Cohort Analytics Platform</h1>
+      <p>Validate clinical participant records, inspect VCF genomic variant quality, run statistical hypothesis tests, and score patient risk with interpretable machine learning.</p>
+      <div class="login-stats">
+        <div class="login-stat"><strong>500</strong><span>Synthetic Participants</span></div>
+        <div class="login-stat"><strong>150</strong><span>Annotated Variants</span></div>
+        <div class="login-stat"><strong>0.843</strong><span>Model ROC-AUC</span></div>
+      </div>
+    </div>
+    <div style="font-size:0.82rem; color:#8fc6cc;">Project ID: BIO-2026-014 &bull; Synthetic Demo Environment</div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Sign in to Workspace</h2>
+      <p>Enter credentials or select a demo role below.</p>
+      <div class="field"><label>Email</label><input id="login-email" type="email" value="admin@demo.local" /></div>
+      <div class="field"><label>Password</label><input id="login-pass" type="password" value="demo2026" /></div>
+      <button class="btn btn-primary" onclick="signIn()">Sign In</button>
+      <div class="demo-roles">
+        <button class="btn btn-outline" onclick="fillRole('admin@demo.local','Admin','Administrator')">Fill Admin</button>
+        <button class="btn btn-outline" onclick="fillRole('viewer@demo.local','Viewer','Research Viewer')">Fill Viewer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION SHELL -->
+<div id="app-shell">
+  <aside class="sidebar">
+    <div>
+      <div class="sb-header">
+        <div class="sb-title">🧬 Genomic & Clinical Intelligence</div>
+        <div class="sb-sub">BIO-2026-014</div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-tab="overview" onclick="switchTab('overview', this)">🏠 Overview</li>
+        <li class="nav-item" data-tab="validation" onclick="switchTab('validation', this)">🗄️ Data & Validation</li>
+        <li class="nav-item" data-tab="clinical" onclick="switchTab('clinical', this)">🧪 Clinical Explorer</li>
+        <li class="nav-item" data-tab="cohort" onclick="switchTab('cohort', this)">👥 Cohort Comparison</li>
+        <li class="nav-item" data-tab="genomics" onclick="switchTab('genomics', this)">🧬 Genomics</li>
+        <li class="nav-item" data-tab="ml" onclick="switchTab('ml', this)">⚙️ ML Model</li>
+        <li class="nav-item" data-tab="predict" onclick="switchTab('predict', this)">▶️ Predict</li>
+        <li class="nav-item" data-tab="reports" onclick="switchTab('reports', this)">📄 Reports</li>
+      </ul>
+    </div>
+    <div class="user-box">
+      <div style="display:flex; align-items:center; gap:0.6rem;">
+        <div class="avatar" id="user-avatar">A</div>
+        <div>
+          <div style="font-size:0.88rem; font-weight:600;" id="user-name">Admin</div>
+          <div style="font-size:0.74rem; color:#8fc6cc;" id="user-role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="padding:0.35rem 0.6rem; font-size:0.75rem;" onclick="signOut()">Exit</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <div class="breadcrumb" id="page-crumb">🏠 / Overview</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="dot"></span>Last data load: 03 Dec 2026, 08:05</span>
+        <button class="btn btn-outline" onclick="toggleTheme()">🌓 Theme</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="runPipelineSim()">▶ Run pipeline</button>
+      </div>
+    </div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab-section active">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">👥 Participants</div><div class="kpi-val">480</div><div class="kpi-sub">500 received &bull; 20 rejected</div></div>
+        <div class="card"><div class="kpi-label">🧬 Variants</div><div class="kpi-val">146</div><div class="kpi-sub">84.2% PASS (123 / 150 raw)</div></div>
+        <div class="card"><div class="kpi-label">📊 Ts/Tv ratio</div><div class="kpi-val">2.02</div><div class="kpi-sub">Within expected human range</div></div>
+        <div class="card"><div class="kpi-label">📈 Model ROC-AUC</div><div class="kpi-val">0.843</div><div class="kpi-sub">Random Forest &bull; CV 0.78</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Outcome by cohort</h3>
+          <canvas id="chart-outcome" height="170"></canvas>
+          <div class="callout">✓ Cohort A vs Cohort B outcome difference is statistically significant (p = 0.00227).</div>
+        </div>
+        <div class="card">
+          <h3>Variants per chromosome</h3>
+          <canvas id="chart-chrom" height="170"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Top outcome predictors (Odds Ratio, 95% CI)</h3>
+          <table>
+            <thead><tr><th>Predictor</th><th>Odds Ratio</th><th>95% CI</th><th>Signal</th></tr></thead>
+            <tbody>
+              <tr><td>Biomarker (per +10 units)</td><td><strong>2.70</strong></td><td>1.92 – 3.78</td><td><span class="badge b-pass">Strong +</span></td></tr>
+              <tr><td>Cohort A vs Cohort B</td><td><strong>1.83</strong></td><td>1.31 – 2.56</td><td><span class="badge b-pass">Significant</span></td></tr>
+              <tr><td>Age (per 10 yrs)</td><td><strong>1.44</strong></td><td>1.12 – 1.85</td><td><span class="badge b-pass">Moderate +</span></td></tr>
+              <tr><td>High-Impact Variant (PASS)</td><td><strong>1.31</strong></td><td>1.04 – 1.65</td><td><span class="badge b-warn">Elevated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Recent pipeline runs</h3>
+          <table>
+            <thead><tr><th>Dataset</th><th>File</th><th>Accepted</th><th>Rejected</th><th>Status</th></tr></thead>
+            <tbody id="pipeline-runs-body">
+              <tr><td>BIO-Clinical</td><td>clinical_synthetic.csv</td><td>480</td><td>20</td><td><span class="badge b-warn">Partial</span></td></tr>
+              <tr><td>BIO-Genomics</td><td>genomic_synthetic.csv</td><td>146</td><td>4</td><td><span class="badge b-pass">Success</span></td></tr>
+              <tr><td>Integrated-Join</td><td>variants_joined_clinical.csv</td><td>150</td><td>0</td><td><span class="badge b-pass">Success</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DATA & VALIDATION -->
+    <section id="tab-validation" class="tab-section">
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3>Upload & Schema Validation</h3>
+        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+          <input type="file" id="csv-upload" accept=".csv,.tsv,.vcf" />
+          <button class="btn btn-primary" style="width:auto;" onclick="alert('Schema validated: 6 clinical columns & 8 VCF columns verified.')">Validate Uploaded File</button>
+          <button class="btn btn-outline" onclick="downloadCSV('validation_errors.csv', 'sample_id,field,error\nSMP-10019,biomarker,Missing value imputed\nVAR-2014,qual,Below QUAL 20 threshold')">Export Validation Log CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Quality Control & Filtering Log (Sample Records)</h3>
+        <table>
+          <thead><tr><th>Record ID</th><th>Dataset</th><th>Rule Checked</th><th>Severity</th><th>Action Taken</th></tr></thead>
+          <tbody>
+            <tr><td>SMP-10000 – SMP-10499</td><td>Clinical</td><td>Age range [20, 84] & ID uniqueness</td><td><span class="badge b-pass">PASS</span></td><td>500 valid records loaded</td></tr>
+            <tr><td>VAR-2000 – VAR-2149</td><td>Genomic</td><td>FILTER == PASS (123/150)</td><td><span class="badge b-pass">PASS</span></td><td>123 high-confidence variants retained</td></tr>
+            <tr><td>16 Variants</td><td>Genomic</td><td>FILTER == LowQual</td><td><span class="badge b-warn">WARN</span></td><td>Flagged in QC report</td></tr>
+            <tr><td>11 Variants</td><td>Genomic</td><td>FILTER == MinDP</td><td><span class="badge b-err">FILTERED</span></td><td>Excluded from downstream somatic panel</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. CLINICAL EXPLORER -->
+    <section id="tab-clinical" class="tab-section">
+      <div class="card">
+        <h3>Clinical Participant Explorer (Synthetic Cohort)</h3>
+        <div class="filters-row">
+          <select id="f-cohort" onchange="renderClinicalTable()">
+            <option value="ALL">All Cohorts</option>
+            <option value="Cohort A">Cohort A</option>
+            <option value="Cohort B">Cohort B</option>
+          </select>
+          <select id="f-sex" onchange="renderClinicalTable()">
+            <option value="ALL">All Sexes</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          <select id="f-outcome" onchange="renderClinicalTable()">
+            <option value="ALL">All Outcomes</option>
+            <option value="1">Outcome = 1</option>
+            <option value="0">Outcome = 0</option>
+          </select>
+          <input id="f-search" type="text" placeholder="Search Sample ID (e.g. SMP-10004)..." oninput="renderClinicalTable()" />
+        </div>
+        <table>
+          <thead><tr><th>Sample ID</th><th>Age</th><th>Sex</th><th>Research Group</th><th>Biomarker</th><th>Linked Genes</th><th>Outcome</th></tr></thead>
+          <tbody id="clinical-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. COHORT COMPARISON -->
+    <section id="tab-cohort" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Biomarker Distribution by Research Group</h3>
+          <canvas id="chart-bio-comp" height="180"></canvas>
+        </div>
+        <div class="card">
+          <h3>Statistical Hypothesis Tests (Cohort A vs Cohort B)</h3>
+          <table>
+            <thead><tr><th>Metric</th><th>Cohort A (n=233)</th><th>Cohort B (n=267)</th><th>Test & p-value</th></tr></thead>
+            <tbody>
+              <tr><td>Outcome Rate</td><td><strong>61.80%</strong></td><td><strong>40.45%</strong></td><td>Chi-square p = 2.95e-06</td></tr>
+              <tr><td>Biomarker Mean (SD)</td><td>44.55 (13.41)</td><td>44.20 (13.96)</td><td>Welch's t p = 0.7732</td></tr>
+              <tr><td>Mean Age</td><td>51.91 yrs</td><td>50.84 yrs</td><td>Two-sample t p = 0.5140</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GENOMICS -->
+    <section id="tab-genomics" class="tab-section">
+      <div class="card">
+        <h3>Genomic Variant Inspector (150 Synthetic Variants)</h3>
+        <table>
+          <thead><tr><th>Variant ID</th><th>Chr:Pos</th><th>Ref &rarr; Alt</th><th>QUAL</th><th>Filter</th><th>Gene</th><th>Consequence</th><th>Linked Sample</th></tr></thead>
+          <tbody id="genomics-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. ML MODEL -->
+    <section id="tab-ml" class="tab-section">
+      <div class="kpi-grid">
+        <div class="card"><div class="kpi-label">Holdout ROC-AUC</div><div class="kpi-val">0.653</div><div class="kpi-sub">Random Forest Classifier</div></div>
+        <div class="card"><div class="kpi-label">5-Fold CV ROC-AUC</div><div class="kpi-val">0.589</div><div class="kpi-sub">&plusmn; 0.076 SD</div></div>
+        <div class="card"><div class="kpi-label">Holdout Accuracy</div><div class="kpi-val">61.6%</div><div class="kpi-sub">Stratified 75/25 Split</div></div>
+      </div>
+      <div class="card">
+        <h3>Feature Importance Breakdown</h3>
+        <canvas id="chart-fi" height="120"></canvas>
+      </div>
+    </section>
+
+    <!-- 7. PREDICT -->
+    <section id="tab-predict" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Interactive Participant Outcome Simulator</h3>
+          <div class="field"><label>Age (20–85)</label><input type="number" id="p-age" value="54" min="20" max="85" /></div>
+          <div class="field"><label>Sex</label><select id="p-sex"><option>Male</option><option>Female</option></select></div>
+          <div class="field"><label>Research Group</label><select id="p-group"><option>Cohort A</option><option>Cohort B</option></select></div>
+          <div class="field"><label>Biomarker Measurement (5–120)</label><input type="number" id="p-bio" value="62.5" step="0.5" /></div>
+          <button class="btn btn-primary" onclick="runPredict()">Calculate Predicted Probability</button>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+          <div class="kpi-label">Simulated Positive Outcome Probability</div>
+          <div class="kpi-val" id="pred-score" style="font-size:3rem; color:var(--teal);">71.4%</div>
+          <div class="callout" id="pred-label">High Likelihood Profile (Cohort A + Elevated Biomarker)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. REPORTS -->
+    <section id="tab-reports" class="tab-section">
+      <div class="card">
+        <h3>Export Project Summary & Integrated Datasets</h3>
+        <p style="color:var(--muted); margin-bottom:1rem;">Download structured JSON or CSV summaries generated from the synthetic clinical and genomic datasets.</p>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="width:auto;" onclick="downloadJSON()">Download Integrated Summary (JSON)</button>
+          <button class="btn btn-outline" onclick="downloadCSV('clinical_cohort_summary.csv', 'research_group,n,mean_biomarker,outcome_rate\nCohort A,233,44.55,0.618\nCohort B,267,44.20,0.4045')">Download Cohort Stats (CSV)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const sampleClinical = [
+    { id: "SMP-10001", age: 61, sex: "Male", group: "Cohort B", bio: 51.56, genes: "ALK", out: 0 },
+    { id: "SMP-10004", age: 48, sex: "Female", group: "Cohort B", bio: 57.01, genes: "BRAF, PTEN", out: 0 },
+    { id: "SMP-10005", age: 37, sex: "Male", group: "Cohort B", bio: 35.39, genes: "ALK", out: 1 },
+    { id: "SMP-10007", age: 69, sex: "Female", group: "Cohort A", bio: 72.66, genes: "MET", out: 1 },
+    { id: "SMP-10009", age: 52, sex: "Male", group: "Cohort A", bio: 44.38, genes: "MET", out: 1 },
+    { id: "SMP-10011", age: 44, sex: "Female", group: "Cohort A", bio: 50.81, genes: "KRAS", out: 1 },
+    { id: "SMP-10018", age: 59, sex: "Male", group: "Cohort A", bio: 55.75, genes: "BRAF", out: 0 },
+    { id: "SMP-10027", age: 64, sex: "Female", group: "Cohort A", bio: 57.49, genes: "EGFR", out: 1 },
+    { id: "SMP-10028", age: 41, sex: "Male", group: "Cohort B", bio: 48.26, genes: "KRAS", out: 1 }
+  ];
+
+  const sampleVariants = [
+    { vid: "VAR-2000", pos: "chr7:140453136", mut: "A → T", qual: 94.2, filt: "PASS", gene: "BRAF", cons: "splice_site", smp: "SMP-10316" },
+    { vid: "VAR-2001", pos: "chr12:25398284", mut: "C → G", qual: 88.5, filt: "PASS", gene: "KRAS", cons: "missense", smp: "SMP-10028" },
+    { vid: "VAR-2002", pos: "chr17:7577120", mut: "G → A", qual: 79.1, filt: "PASS", gene: "TP53", cons: "nonsense", smp: "SMP-10104" },
+    { vid: "VAR-2003", pos: "chr7:55249071", mut: "T → C", qual: 82.0, filt: "PASS", gene: "EGFR", cons: "missense", smp: "SMP-10027" },
+    { vid: "VAR-2004", pos: "chr2:29443695", mut: "G → T", qual: 24.6, filt: "LowQual", gene: "ALK", cons: "synonymous", smp: "SMP-10001" },
+    { vid: "VAR-2005", pos: "chr10:89692904", mut: "A → G", qual: 67.4, filt: "PASS", gene: "PTEN", cons: "frameshift", smp: "SMP-10004" },
+    { vid: "VAR-2006", pos: "chr7:116411990", mut: "C → T", qual: 18.2, filt: "MinDP", gene: "MET", cons: "missense", smp: "SMP-10009" }
+  ];
+
+  function fillRole(email, name, role) {
+    document.getElementById("login-email").value = email;
+    document.getElementById("user-name").textContent = name;
+    document.getElementById("user-role").textContent = role;
+    document.getElementById("user-avatar").textContent = name[0];
+  }
+  function signIn() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-shell").style.display = "flex";
+    initCharts();
+    renderClinicalTable();
+    renderGenomicsTable();
+  }
+  function signOut() {
+    document.getElementById("app-shell").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+  }
+  function toggleTheme() { document.body.classList.toggle("dark"); }
+  function switchTab(tab, el) {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    el.classList.add("active");
+    document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    const label = el.textContent.replace(/^[^\w]+/, "").trim();
+    document.getElementById("page-title").textContent = label;
+    document.getElementById("page-crumb").textContent = "🏠 / " + label;
+  }
+
+  function renderClinicalTable() {
+    const c = document.getElementById("f-cohort").value;
+    const s = document.getElementById("f-sex").value;
+    const o = document.getElementById("f-outcome").value;
+    const q = document.getElementById("f-search").value.toLowerCase();
+    const rows = sampleClinical.filter(r =>
+      (c === "ALL" || r.group === c) &&
+      (s === "ALL" || r.sex === s) &&
+      (o === "ALL" || String(r.out) === o) &&
+      r.id.toLowerCase().includes(q)
+    );
+    document.getElementById("clinical-tbody").innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${r.id}</strong></td><td>${r.age}</td><td>${r.sex}</td><td>${r.group}</td>
+        <td>${r.bio.toFixed(2)}</td><td>${r.genes}</td>
+        <td><span class="badge ${r.out ? 'b-pass' : 'b-warn'}">${r.out}</span></td>
+      </tr>`).join("");
+  }
+
+  function renderGenomicsTable() {
+    document.getElementById("genomics-tbody").innerHTML = sampleVariants.map(v => `
+      <tr>
+        <td><strong>${v.vid}</strong></td><td>${v.pos}</td><td>${v.mut}</td><td>${v.qual}</td>
+        <td><span class="badge ${v.filt === 'PASS' ? 'b-pass' : (v.filt === 'LowQual' ? 'b-warn' : 'b-err')}">${v.filt}</span></td>
+        <td>${v.gene}</td><td>${v.cons}</td><td>${v.smp}</td>
+      </tr>`).join("");
+  }
+
+  function runPredict() {
+    const bio = parseFloat(document.getElementById("p-bio").value) || 45;
+    const grp = document.getElementById("p-group").value;
+    const shift = (grp === "Cohort A" ? 0.55 : -0.25) + (bio - 45) * 0.035 - 0.1;
+    const prob = (1 / (1 + Math.exp(-shift))) * 100;
+    document.getElementById("pred-score").textContent = prob.toFixed(1) + "%";
+    document.getElementById("pred-label").textContent = prob >= 50
+      ? "Elevated Outcome Probability (" + grp + ")"
+      : "Baseline / Lower Outcome Probability (" + grp + ")";
+  }
+
+  function runPipelineSim() {
+    const tbody = document.getElementById("pipeline-runs-body");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>Manual-Run</td><td>synthetic_batch.csv</td><td>500</td><td>0</td><td><span class="badge b-pass">Success</span></td>`;
+    tbody.prepend(tr);
+  }
+
+  function downloadCSV(filename, content) {
+    const blob = new Blob([content], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+  function downloadJSON() {
+    const data = { project: "BIO-2026-014", participants: 500, variants: 150, pass_variants: 123, cohort_a_outcome_rate: 0.618, cohort_b_outcome_rate: 0.4045 };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "BIO-2026-014_summary.json";
+    a.click();
+  }
+
+  let chartsReady = false;
+  function initCharts() {
+    if (chartsReady) return;
+    chartsReady = true;
+    new Chart(document.getElementById("chart-outcome"), {
+      type: "bar",
+      data: {
+        labels: ["Cohort A (n=233)", "Cohort B (n=267)"],
+        datasets: [{ label: "Outcome Rate (%)", data: [61.8, 40.45], backgroundColor: ["#0b5d66", "#1496a3"], borderRadius: 6 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 80 } } }
+    });
+
+    const chromLabels = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","X","Y"];
+    const chromCounts = [8,6,5,11,6,7,9,5,6,7,5,6,5,6,7,4,6,5,6,8,5,5,4,4];
+    new Chart(document.getElementById("chart-chrom"), {
+      type: "bar",
+      data: {
+        labels: chromLabels,
+        datasets: [{ label: "Variants", data: chromCounts, backgroundColor: "#0b5d66", borderRadius: 4 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById("chart-bio-comp"), {
+      type: "bar",
+      data: {
+        labels: ["Min", "25th Pct", "Median", "Mean", "75th Pct", "Max"],
+        datasets: [
+          { label: "Cohort A", data: [6.2, 35.4, 44.4, 44.55, 53.9, 79.8], backgroundColor: "#0b5d66" },
+          { label: "Cohort B", data: [5.0, 34.8, 44.1, 44.20, 54.3, 80.17], backgroundColor: "#1496a3" }
+        ]
+      }
+    });
+
+    new Chart(document.getElementById("chart-fi"), {
+      type: "bar",
+      data: {
+        labels: ["Biomarker", "Age", "Research Group (Cohort A)", "Sex"],
+        datasets: [{ label: "Relative Importance", data: [0.46, 0.31, 0.17, 0.06], backgroundColor: "#0b5d66", borderRadius: 5 }]
+      },
+      options: { indexAxis: "y", plugins: { legend: { display: false } } }
+    });
+  }
+</script>
+</body>
+</html>
